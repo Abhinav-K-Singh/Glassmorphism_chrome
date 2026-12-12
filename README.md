@@ -2,6 +2,8 @@
 
 A Chrome extension (Manifest V3) that replaces the new tab page with a customizable dashboard. The Search widget is movable and resizable like the other widgets; the floating button opens the widget library for adding more.
 
+The root `index.html` is the dashboard entry point for static hosting such as GitHub Pages. Chrome's extension manifest opens `newtab.html`, which redirects to the same dashboard.
+
 ## Install (unpacked)
 
 1. Unzip this folder somewhere permanent.

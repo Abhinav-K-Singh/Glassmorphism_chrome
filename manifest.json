@@ -10,8 +10,13 @@
     "128": "icons/icon128.png"
   },
   "chrome_url_overrides": {
-    "newtab": "newtab.html"
-  },
+  "manifest_version": 3,
+  "name": "Custom Git New Tab",
+  "version": "1.0",
+  "chrome_url_overrides": {
+    "newtab": "index.html"
+  }
+},
   "action": {
     "default_title": "Add this page to dashboard",
     "default_popup": "popup.html",

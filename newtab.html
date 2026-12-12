@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>New Tab</title>
+  <link rel="stylesheet" href="newtab.css">
+</head>
+<body>
+  <div id="wall"><video id="wallVideo" muted loop playsinline aria-hidden="true" hidden></video></div>
+  <div class="shell">
+    <section class="dashboard" aria-label="Dashboard">
+      <div class="empty-dashboard" id="emptyDashboard" hidden>
+        <span class="empty-mark" aria-hidden="true">+</span>
+        <h1>Your dashboard, your way</h1>
+        <p>Open the sidebar from the button at the left to add and organize widgets.</p>
+      </div>
+      <main class="grid" id="grid"></main>
+    </section>
+  </div>
+
+  <button class="widget-toggle" id="btnWidgets" type="button" aria-label="Open dashboard sidebar" aria-expanded="false" aria-controls="widgetPanel"></button>
+  <div class="widget-scrim" id="widgetScrim" hidden></div>
+  <aside class="widget-panel" id="widgetPanel" aria-label="Dashboard navigation" hidden>
+    <div class="sidebar-head">
+      <div class="sidebar-brand">
+        <span class="sidebar-brand-mark" aria-hidden="true">✦</span>
+        <span><b>Your dashboard</b><small>Make this space yours</small></span>
+      </div>
+      <span class="widget-count" id="widgetCount"></span>
+    </div>
+    <div class="sidebar-controls">
+      <button class="sidebar-action" id="btnEdit" type="button" aria-pressed="false"></button>
+      <button class="sidebar-action" id="btnSettings" type="button"></button>
+    </div>
+    <div class="sidebar-tabs" role="group" aria-label="Dashboard widgets">
+      <button class="sidebar-tab" id="tabMyWidgets" type="button" aria-pressed="true" aria-controls="activeWidgetPanel">My widgets</button>
+      <button class="sidebar-tab" id="tabAddWidgets" type="button" aria-pressed="false" aria-controls="addWidgetPanel">Add widgets</button>
+    </div>
+    <section class="sidebar-section sidebar-main-view" id="activeWidgetPanel" aria-labelledby="activeWidgetHeading">
+      <div class="sidebar-section-head">
+        <h2 id="activeWidgetHeading" tabindex="-1">On your dashboard</h2>
+        <span class="sidebar-count" id="activeWidgetCount"></span>
+      </div>
+      <div class="sidebar-widget-list" id="activeWidgetList"></div>
+    </section>
+    <section class="sidebar-section sidebar-main-view sidebar-catalog" id="addWidgetPanel" aria-labelledby="widgetCatalogHeading" hidden>
+      <div class="sidebar-section-head">
+        <h2 id="widgetCatalogHeading">Widget library</h2>
+      </div>
+      <button class="btn primary custom-widget-create" id="btnCreateWidget" type="button">Create a widget</button>
+      <div class="widget-library" id="widgetLibrary"></div>
+    </section>
+  </aside>
+
+  <dialog class="custom-widget-dialog" id="customWidgetDialog" aria-labelledby="customWidgetHeading">
+    <form class="custom-widget-form" id="customWidgetForm">
+      <header class="custom-dialog-head">
+        <div>
+          <p class="welcome-kicker">Make it yours</p>
+          <h2 id="customWidgetHeading">Create a widget</h2>
+        </div>
+        <button class="tool" id="closeCustomWidgetDialog" type="button" aria-label="Close create widget dialog"></button>
+      </header>
+      <fieldset class="widget-type-picker">
+        <legend>Choose a type</legend>
+        <label class="widget-type-option">
+          <input type="radio" name="customWidgetType" value="tasks" checked>
+          <span class="widget-type-icon" id="tasksTypeIcon" aria-hidden="true"></span>
+          <span><b>Tasks</b><small>A focused checklist</small></span>
+        </label>
+        <label class="widget-type-option">
+          <input type="radio" name="customWidgetType" value="notes">
+          <span class="widget-type-icon" id="notesTypeIcon" aria-hidden="true"></span>
+          <span><b>Notes</b><small>A space for your thoughts</small></span>
+        </label>
+        <label class="widget-type-option">
+          <input type="radio" name="customWidgetType" value="sites">
+          <span class="widget-type-icon" id="sitesTypeIcon" aria-hidden="true"></span>
+          <span><b>Site collection</b><small>Your links, shown as icons</small></span>
+        </label>
+        <label class="widget-type-option">
+          <input type="radio" name="customWidgetType" value="shortcuts">
+          <span class="widget-type-icon" id="shortcutsTypeIcon" aria-hidden="true"></span>
+          <span><b>Shortcut links</b><small>Compact clickable links</small></span>
+        </label>
+      </fieldset>
+      <div class="custom-form-fields">
+        <label for="customWidgetTitle">Widget name</label>
+        <input class="field" id="customWidgetTitle" type="text" maxlength="32" placeholder="e.g. Morning focus" required>
+        <label for="customWidgetSection">Section</label>
+        <select class="field" id="customWidgetSection">
+          <option value="Productivity">Productivity</option>
+          <option value="Links">Links</option>
+          <option value="Essentials">Essentials</option>
+          <option value="Explore">Explore</option>
+          <option value="Custom">Custom</option>
+          <option value="__new__">Create a new section…</option>
+        </select>
+        <input class="field" id="customWidgetNewSection" type="text" maxlength="24" placeholder="New section name" hidden>
+        <div id="customTaskFields" hidden>
+          <label for="customTaskSeed">First task <span>(optional)</span></label>
+          <input class="field" id="customTaskSeed" type="text" maxlength="140" placeholder="Add a task to get started">
+        </div>
+        <div id="customNoteFields" hidden>
+          <label for="customNoteContent">Note <span>(optional)</span></label>
+          <textarea class="field" id="customNoteContent" maxlength="3000" rows="3" placeholder="Write something..."></textarea>
+        </div>
+        <div id="customSiteFields" hidden>
+          <label for="customSiteName" id="customSiteFirstLabel">First site <span>(optional)</span></label>
+          <div class="row wrap">
+            <input class="field" id="customSiteName" type="text" maxlength="30" placeholder="Site name">
+            <input class="field" id="customSiteUrl" type="text" inputmode="url" placeholder="example.com">
+          </div>
+        </div>
+      </div>
+      <footer class="custom-dialog-actions">
+        <button class="btn" id="cancelCreateWidget" type="button">Cancel</button>
+        <button class="btn primary" type="submit">Create widget</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <div id="scrim" hidden></div>
+  <aside id="sheet" hidden aria-label="Settings"></aside>
+  <div id="toast" role="status" hidden></div>
+  <div class="welcome" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle" hidden>
+    <section class="welcome-card">
+      <span class="welcome-orb" aria-hidden="true"></span>
+      <span class="welcome-mark" aria-hidden="true">✦</span>
+      <p class="welcome-kicker">A fresh start</p>
+      <h1 id="welcomeTitle"><span id="welcomePhrase">Good evening,</span><br><span id="welcomeNamePreview">your name</span></h1>
+      <p class="welcome-copy">Let's make this space yours.</p>
+      <form class="welcome-form" id="welcomeForm">
+        <input class="field" id="welcomeName" type="text" maxlength="30" autocomplete="given-name" placeholder="What should we call you?" aria-label="Your name" required>
+        <button class="btn primary" type="submit">Start my day</button>
+      </form>
+      <button class="welcome-skip" id="skipWelcome" type="button">Maybe later</button>
+    </section>
+  </div>
+
+  <script src="common.js"></script>
+  <script src="newtab.js"></script>
+</body>
+</html>

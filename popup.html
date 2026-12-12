@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add to dashboard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main id="app">
+    <h1>Add this page</h1>
+    <p id="msg" class="hint" hidden></p>
+    <form id="form" hidden>
+      <label for="name">Name</label>
+      <input id="name" class="field" maxlength="30" autocomplete="off">
+      <p id="addr" class="hint"></p>
+      <div class="seg" role="group" aria-label="Where to add it">
+        <button type="button" id="toFav" aria-pressed="true">Favorites</button>
+        <button type="button" id="toBm" aria-pressed="false">Bookmarks</button>
+      </div>
+      <div id="groupRow" hidden>
+        <label for="group">Group</label>
+        <input id="group" class="field" list="groups" maxlength="24" placeholder="Unsorted" autocomplete="off">
+        <datalist id="groups"></datalist>
+      </div>
+      <button class="btn primary" type="submit">Add</button>
+    </form>
+  </main>
+  <script src="common.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

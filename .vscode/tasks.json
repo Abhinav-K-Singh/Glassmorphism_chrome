@@ -1,0 +1,17 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Open Chrome Extensions",
+      "type": "process",
+      "command": "powershell.exe",
+      "args": [
+        "-NoProfile",
+        "-Command",
+        "Start-Process 'chrome://extensions'"
+      ],
+      "problemMatcher": [],
+      "inAgents": true
+    }
+  ]
+}

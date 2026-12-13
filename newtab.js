@@ -588,11 +588,12 @@
       save(); renderGrid();
     } }, name, url, h("button", { class: "btn primary", type: "submit", "aria-label": "Add shortcut" }, icon("plus")));
     form.hidden = true;
-    list.append(h("button", { class: "shortcut-pill shortcut-add", type: "button", onclick: function () {
-      form.hidden = !form.hidden;
-      if (!form.hidden) name.focus();
-    } }, icon("plus"), h("span", {}, "Add")));
-    meta.textContent = widget.sites.length ? widget.sites.length + (widget.sites.length === 1 ? " link" : " links") : "";
+    if (editing) {
+      list.append(h("button", { class: "shortcut-pill shortcut-add", type: "button", onclick: function () {
+        form.hidden = !form.hidden;
+        if (!form.hidden) name.focus();
+      } }, icon("plus"), h("span", {}, "Add")));
+    }
     return [list, form];
   }
 

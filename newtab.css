@@ -229,6 +229,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .grid:not(.editing) .card[data-interactive="false"] .card-body { pointer-events: none; }
 .grid.editing .card[data-id="greeting"] .greeting-name-toggle, .grid.editing .card[data-id="greeting"] .greeting-name-form { pointer-events: auto; }
 .grid.editing .card .shortcut-icon-toggle, .grid.editing .card .shortcut-wrap .x { pointer-events: auto; }
+.grid.editing .card .shortcut-add, .grid.editing .card .shortcut-list + .site-add-form { pointer-events: auto; }
 .grid.editing .card input, .grid.editing .card textarea, .grid.editing .card select { cursor: text; touch-action: auto; user-select: text; }
 .grid.editing .card button, .grid.editing .card a, .grid.editing .card iframe { touch-action: auto; }
 .resize-handle {

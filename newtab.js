@@ -159,6 +159,7 @@
     document.documentElement.style.setProperty("--glass-opacity-factor", String(state.glassOpacity / 100));
     var wall = $("#wall");
     var video = $("#wallVideo");
+    wall.dataset.customWallpaper = String(!!(state.wallData || (state.wallVideo && wallVideoUrl)));
     if (state.wallVideo && wallVideoUrl) {
       wall.style.background = "none";
       video.hidden = false;

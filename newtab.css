@@ -201,6 +201,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .search-icon { display: grid; place-items: center; color: var(--ink-soft); }
 .card[data-id="search"] { padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .card[data-id="search"] .card-head { position: absolute; right: 0; bottom: calc(100% + 6px); z-index: 4; width: max-content; }
+.card[data-id="search"][data-transparent="true"] .search { background: transparent; border-color: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .card[data-show-heading="false"] .card-head h2 { display: none; }
 .grid:not(.editing) .card[data-id="search"][data-show-heading="false"] .card-head { display: none; }
 .card[data-id="search"] .card-body { justify-content: center; overflow: visible; }
@@ -225,6 +226,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .grid.editing .card { cursor: grab; touch-action: none; user-select: none; }
 .grid.editing .card.dragging { cursor: grabbing; }
 .grid.editing .card .card-body { pointer-events: none; }
+.grid:not(.editing) .card[data-interactive="false"] .card-body { pointer-events: none; }
 .grid.editing .card[data-id="greeting"] .greeting-name-toggle, .grid.editing .card[data-id="greeting"] .greeting-name-form { pointer-events: auto; }
 .grid.editing .card .shortcut-icon-toggle, .grid.editing .card .shortcut-wrap .x { pointer-events: auto; }
 .grid.editing .card input, .grid.editing .card textarea, .grid.editing .card select { cursor: text; touch-action: auto; user-select: text; }
@@ -245,6 +247,7 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .card[data-tiny="true"] .card-head { position: absolute; left: 0; bottom: calc(100% + 6px); z-index: 4; width: max-content; max-width: min(420px, 90vw); }
 .card[data-tiny="true"] .card-body { display: none; }
 .card[data-tiny="true"] { padding: 0; }
+.card[data-transparent="true"] { border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .card[data-id="greeting"] { padding: 0; gap: 0; border: 0; border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none; }
 .card[data-id="greeting"] .card-body { justify-content: center; align-items: flex-start; overflow: visible; }
 .grid:not(.editing) .card[data-id="greeting"][data-show-heading="false"] .card-head { display: none; }
@@ -269,6 +272,8 @@ svg.i { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-widt
 .greeting-name-form .btn { padding: 5px 10px; }
 .card-head h2 { margin: 0; font: 600 calc(12px * var(--widget-font-scale, 1)) var(--widget-font-family, var(--font-display)); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft); }
 .card-tools { display: flex; gap: 4px; }
+.widget-settings-tool { color: var(--accent); }
+.widget-settings-tool:hover { background: var(--glass-strong); }
 .tool { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; border: 1px solid var(--edge); background: var(--field); padding: 0; }
 .tool:hover:not(:disabled) { background: var(--glass-strong); }
 .tool:disabled { opacity: .35; cursor: default; }

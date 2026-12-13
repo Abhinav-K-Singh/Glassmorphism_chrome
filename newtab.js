@@ -40,14 +40,22 @@
   Object.keys(state.widgetSettings).forEach(function (id) {
     if (knownWidgets.indexOf(id) < 0) delete state.widgetSettings[id];
   });
-  var widgetFontFamilies = { system: "Arial, sans-serif", serif: "Georgia, serif", mono: "'Cascadia Code', Consolas, monospace" };
+  var widgetFontFamilies = {
+    system: "Arial, sans-serif",
+    modern: "'Segoe UI', Tahoma, Geneva, Verdana, sans-serif",
+    rounded: "'Trebuchet MS', Arial, sans-serif",
+    serif: "Georgia, serif",
+    classic: "'Times New Roman', Times, serif",
+    mono: "'Cascadia Code', Consolas, monospace",
+    typewriter: "'Courier New', Courier, monospace"
+  };
   function getWidgetSettings(id) {
     var settings = state.widgetSettings[id];
     if (!settings || typeof settings !== "object" || Array.isArray(settings)) settings = {};
     var opacity = Number(settings.opacity);
     var blur = Number(settings.blur);
     var fontSize = Number(settings.fontSize);
-    var fontFamilies = ["default", "system", "serif", "mono"];
+    var fontFamilies = ["default", "system", "modern", "rounded", "serif", "classic", "mono", "typewriter"];
     var textColor = typeof settings.textColor === "string" && /^#[0-9a-f]{6}$/i.test(settings.textColor)
       ? settings.textColor.toLowerCase() : null;
     state.widgetSettings[id] = {
@@ -56,7 +64,9 @@
       blur: settings.blur == null || !Number.isFinite(blur) ? null : Math.max(0, Math.min(36, blur)),
       fontSize: settings.fontSize == null || !Number.isFinite(fontSize) ? 15 : Math.max(10, Math.min(24, fontSize)),
       fontFamily: fontFamilies.indexOf(settings.fontFamily) >= 0 ? settings.fontFamily : "default",
-      textColor: textColor
+      textColor: textColor,
+      interactive: settings.interactive !== false,
+      transparent: settings.transparent === true
     };
     return state.widgetSettings[id];
   }
@@ -821,6 +831,7 @@
       var tools = null;
       if (editing) {
         tools = h("div", { class: "card-tools" },
+          h("button", { class: "tool widget-settings-tool", type: "button", title: "Widget settings", "aria-label": "Customize " + w.title, onclick: function () { openSheet(id); } }, icon("sliders")),
           h("button", { class: "tool", type: "button", title: "Send backward", "aria-label": "Send " + w.title + " backward", onclick: function () { move(id, -1); } }, icon("left")),
           h("button", { class: "tool", type: "button", title: "Bring forward", "aria-label": "Bring " + w.title + " forward", onclick: function () { move(id, 1); } }, icon("right")),
           h("button", { class: "tool", type: "button", title: "Hide", "aria-label": "Hide " + w.title, onclick: function () { hideW(id); } }, icon("eyeoff")));
@@ -837,6 +848,8 @@
       var card = h("section", {
         class: "card", "data-id": id, tabindex: editing ? "0" : null,
         "data-show-heading": String(widgetSettings.showHeading),
+        "data-interactive": String(widgetSettings.interactive),
+        "data-transparent": String(widgetSettings.transparent),
         style: widgetStyle,
         "aria-label": editing ? w.title + " widget. Drag to move or use arrow keys." : null
       },
@@ -1277,7 +1290,9 @@
     knownWidgets.forEach(function (id) {
       widgetSelector.append(h("option", { value: id }, WIDGETS[id].title));
     });
-    widgetSelector.value = state.order.filter(function (id) { return knownWidgets.indexOf(id) >= 0; })[0] || knownWidgets[0];
+    widgetSelector.value = selectedWidgetAppearanceId && knownWidgets.indexOf(selectedWidgetAppearanceId) >= 0
+      ? selectedWidgetAppearanceId
+      : state.order.filter(function (id) { return knownWidgets.indexOf(id) >= 0; })[0] || knownWidgets[0];
     var widgetBlur = h("input", { type: "range", min: "0", max: "36", step: "1", id: "widgetBlur", "aria-label": "Selected widget background blur" });
     var widgetBlurValue = h("output", { class: "range-value", for: "widgetBlur" });
     var widgetBlurReset = h("button", { class: "btn widget-setting-reset", type: "button", onclick: function () {
@@ -1293,9 +1308,13 @@
     var widgetFontSizeValue = h("output", { class: "range-value", for: "widgetFontSize" });
     var widgetFontFamily = h("select", { class: "field", id: "widgetFontFamily", "aria-label": "Selected widget font family" },
       h("option", { value: "default" }, "Dashboard default"),
-      h("option", { value: "system" }, "Sans serif"),
-      h("option", { value: "serif" }, "Serif"),
-      h("option", { value: "mono" }, "Monospace"));
+      h("option", { value: "system" }, "Arial"),
+      h("option", { value: "modern" }, "Modern (Segoe UI)"),
+      h("option", { value: "rounded" }, "Rounded (Trebuchet)"),
+      h("option", { value: "serif" }, "Serif (Georgia)"),
+      h("option", { value: "classic" }, "Classic (Times New Roman)"),
+      h("option", { value: "mono" }, "Monospace (Cascadia Code)"),
+      h("option", { value: "typewriter" }, "Typewriter (Courier New)"));
     var widgetTextColor = h("input", { type: "color", class: "widget-color-input", id: "widgetTextColor", "aria-label": "Selected widget text color" });
     var widgetTextColorReset = h("button", { class: "btn widget-setting-reset", type: "button", onclick: function () {
       getWidgetSettings(widgetSelector.value).textColor = null;
@@ -1308,6 +1327,8 @@
       save();
     } }, "Use default");
     var widgetHeading = h("input", { type: "checkbox", id: "widgetHeading", "aria-label": "Show widget heading" });
+    var widgetInteractive = h("input", { type: "checkbox", id: "widgetInteractive", "aria-label": "Allow widget interactions outside edit layout" });
+    var widgetTransparent = h("input", { type: "checkbox", id: "widgetTransparent", "aria-label": "Remove widget background" });
     var widgetBlurHint = h("p", { class: "hint" });
     function syncWidgetAppearanceControls() {
       var settings = getWidgetSettings(widgetSelector.value);
@@ -1325,11 +1346,16 @@
       widgetTextColor.value = settings.textColor || getComputedStyle(document.documentElement).getPropertyValue("--ink").trim() || "#f3f6fb";
       widgetTextColorReset.disabled = settings.textColor == null;
       widgetHeading.checked = settings.showHeading;
+      widgetInteractive.checked = settings.interactive;
+      widgetTransparent.checked = settings.transparent;
       widgetBlurHint.textContent = textOnlyGreeting
         ? "The greeting is text-only, so it has no glass background to blur."
         : "Background blur follows the global setting until changed here.";
     }
-    widgetSelector.addEventListener("change", syncWidgetAppearanceControls);
+    widgetSelector.addEventListener("change", function () {
+      selectedWidgetAppearanceId = widgetSelector.value;
+      syncWidgetAppearanceControls();
+    });
     widgetBlur.addEventListener("input", function () {
       getWidgetSettings(widgetSelector.value).blur = +widgetBlur.value;
       widgetBlurValue.value = widgetBlur.value + "px";
@@ -1375,6 +1401,20 @@
       getWidgetSettings(widgetSelector.value).showHeading = widgetHeading.checked;
       save();
       renderGrid();
+    });
+    widgetInteractive.addEventListener("change", function () {
+      var settings = getWidgetSettings(widgetSelector.value);
+      settings.interactive = widgetInteractive.checked;
+      var card = $('[data-id="' + widgetSelector.value + '"]');
+      if (card) card.dataset.interactive = String(settings.interactive);
+      save();
+    });
+    widgetTransparent.addEventListener("change", function () {
+      var settings = getWidgetSettings(widgetSelector.value);
+      settings.transparent = widgetTransparent.checked;
+      var card = $('[data-id="' + widgetSelector.value + '"]');
+      if (card) card.dataset.transparent = String(settings.transparent);
+      save();
     });
     syncWidgetAppearanceControls();
 
@@ -1422,14 +1462,25 @@
         h("label", { class: "widget-appearance-label", for: "widgetTextColor" }, "Text color"),
         h("div", { class: "range-row widget-color-row" }, widgetTextColor, widgetTextColorReset),
         h("label", { class: "check-row" }, widgetHeading, "Show widget heading"),
-        h("p", { class: "hint" }, "Appearance and text color are saved per widget."),
+        h("label", { class: "check-row" }, widgetInteractive, "Allow clicks and controls outside Edit layout"),
+        h("label", { class: "check-row" }, widgetTransparent, "Remove glass background"),
+        h("p", { class: "hint" }, "Appearance, interaction, and background settings are saved per widget."),
         widgetBlurHint),
       h("div", { class: "sec" }, h("h3", {}, "Widgets"), wl,
         h("button", { class: "btn", type: "button", onclick: function () { state.order = []; state.hidden = []; state.positions = {}; save(); renderGrid(); renderSheet(); } }, "Clear dashboard"))
     );
   }
   var lastFocus = null;
-  function openSheet() { lastFocus = document.activeElement; renderSheet(); $("#sheet").hidden = false; $("#scrim").hidden = false; var c = $("#sheet .tool"); if (c) c.focus(); }
+  var selectedWidgetAppearanceId = null;
+  function openSheet(widgetId) {
+    if (widgetId && knownWidgets.indexOf(widgetId) >= 0) selectedWidgetAppearanceId = widgetId;
+    lastFocus = document.activeElement;
+    renderSheet();
+    $("#sheet").hidden = false;
+    $("#scrim").hidden = false;
+    var c = $("#sheet .tool");
+    if (c) c.focus();
+  }
   function closeSheet() { $("#sheet").hidden = true; $("#scrim").hidden = true; if (lastFocus && lastFocus.focus) lastFocus.focus(); }
   $("#btnSettings").addEventListener("click", openSheet);
   $("#scrim").addEventListener("click", closeSheet);

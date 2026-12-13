@@ -1213,10 +1213,21 @@
     });
     return el;
   }
+  var openSettingsSections = {};
+  var selectedWidgetAppearanceId = null;
+  var lastFocus = null;
+  function settingsSection(id, title, content, defaultOpen, nested) {
+    var section = h("details", {
+      class: "settings-group" + (nested ? " settings-subgroup" : ""),
+      open: Object.prototype.hasOwnProperty.call(openSettingsSections, id) ? openSettingsSections[id] : defaultOpen
+    }, h("summary", {}, title), h("div", { class: "settings-group-content" }, content));
+    section.addEventListener("toggle", function () { openSettingsSections[id] = section.open; });
+    return section;
+  }
   function renderSheet() {
     var sheet = $("#sheet");
     sheet.replaceChildren();
-    var nameIn = h("input", { class: "field", value: state.name, "aria-label": "Your name", placeholder: "Your name", maxlength: "30" });
+    var nameIn = h("input", { class: "field", id: "settingsName", value: state.name, "aria-label": "Your name", placeholder: "Your name", maxlength: "30" });
     nameIn.addEventListener("input", function () { state.name = nameIn.value.trim(); save(); tick(); });
 
     var walls = h("div", { class: "walls" });
@@ -1428,11 +1439,14 @@
 
     sheet.append(
       h("div", { class: "sheet-head" }, h("h2", {}, "Settings"), h("button", { class: "tool", type: "button", "aria-label": "Close settings", onclick: closeSheet }, icon("x"))),
-      h("div", { class: "sec" }, h("h3", {}, "Greeting name"), nameIn),
-      h("div", { class: "sec" }, h("h3", {}, "Theme"), seg([["system", "System"], ["light", "Light"], ["dark", "Dark"]], state.theme, function (v) { state.theme = v; save(); applyAppearance(); renderSheet(); })),
-      h("div", { class: "sec" }, h("h3", {}, "Time format"), seg([["12", "12 hour"], ["24", "24 hour"]], state.hour12 ? "12" : "24", function (v) { state.hour12 = v === "12"; save(); tick(); renderGrid(); renderSheet(); })),
-      h("div", { class: "sec" }, h("h3", {}, "Temperature"), seg([["C", "Celsius"], ["F", "Fahrenheit"]], state.unit, function (v) { state.unit = v; save(); renderGrid(); renderSheet(); })),
-      h("div", { class: "sec" }, h("h3", {}, "Wallpaper"), walls,
+      settingsSection("personalization", "Personalization", [
+        h("div", { class: "sec" }, h("label", { class: "settings-control-label", for: "settingsName" }, "Greeting name"), nameIn),
+        h("div", { class: "sec" }, h("span", { class: "settings-control-label" }, "Theme"), seg([["system", "System"], ["light", "Light"], ["dark", "Dark"]], state.theme, function (v) { state.theme = v; save(); applyAppearance(); renderSheet(); })),
+        h("div", { class: "sec" }, h("span", { class: "settings-control-label" }, "Time format"), seg([["12", "12 hour"], ["24", "24 hour"]], state.hour12 ? "12" : "24", function (v) { state.hour12 = v === "12"; save(); tick(); renderGrid(); renderSheet(); })),
+        h("div", { class: "sec" }, h("span", { class: "settings-control-label" }, "Temperature"), seg([["C", "Celsius"], ["F", "Fahrenheit"]], state.unit, function (v) { state.unit = v; save(); renderGrid(); renderSheet(); }))
+      ], false),
+      settingsSection("wallpaper", "Wallpaper", [
+        walls,
         h("div", { class: "row" },
           h("button", { class: "btn", type: "button", onclick: function () { file.click(); } }, icon("plus"), "Upload photo/video"),
           state.wallData || state.wallVideo ? h("button", { class: "btn", type: "button", onclick: async function () {
@@ -1445,35 +1459,48 @@
             } catch (e) { toast("Could not remove the wallpaper media. Please try again."); }
           } }, "Remove upload") : null),
         file,
-        h("p", { class: "hint" }, "Photos are resized. MP4 and WebM videos loop silently as live wallpapers. Media stays in this browser only.")),
-      h("div", { class: "sec" }, h("h3", {}, "Glass blur"), h("div", { class: "range-row" }, blur, blurValue)),
-      h("div", { class: "sec" }, h("h3", {}, "Glass opacity"), h("div", { class: "range-row" }, opacity, opacityValue)),
-      h("div", { class: "sec widget-appearance" }, h("h3", {}, "Widget appearance"),
+        h("p", { class: "hint" }, "Photos are resized. MP4 and WebM videos loop silently as live wallpapers. Media stays in this browser only.")
+      ], false),
+      settingsSection("glass", "Glass", [
+        h("div", { class: "sec" }, h("label", { class: "settings-control-label", for: "glassBlur" }, "Blur"), h("div", { class: "range-row" }, blur, blurValue)),
+        h("div", { class: "sec" }, h("label", { class: "settings-control-label", for: "glassOpacity" }, "Opacity"), h("div", { class: "range-row" }, opacity, opacityValue))
+      ], false),
+      settingsSection("widgetAppearance", "Widget appearance", [
         h("label", { class: "widget-appearance-label", for: "widgetAppearanceSelector" }, "Select widget"),
         widgetSelector,
-        h("label", { class: "widget-appearance-label", for: "widgetBlur" }, "Background blur"),
-        h("div", { class: "range-row" }, widgetBlur, widgetBlurValue, widgetBlurReset),
-        h("label", { class: "widget-appearance-label", for: "widgetOpacity" }, "Widget opacity"),
-        h("div", { class: "range-row" }, widgetOpacity, widgetOpacityValue),
-        h("label", { class: "widget-appearance-label", for: "widgetFontFamily" }, "Font style"),
-        widgetFontFamily,
-        h("label", { class: "widget-appearance-label", for: "widgetFontSize" }, "Font size"),
-        h("div", { class: "range-row" }, widgetFontSize, widgetFontSizeValue),
-        h("label", { class: "widget-appearance-label", for: "widgetTextColor" }, "Text color"),
-        h("div", { class: "range-row widget-color-row" }, widgetTextColor, widgetTextColorReset),
-        h("label", { class: "check-row" }, widgetHeading, "Show widget heading"),
-        h("label", { class: "check-row" }, widgetInteractive, "Allow clicks and controls outside Edit layout"),
-        h("label", { class: "check-row" }, widgetTransparent, "Remove glass background"),
-        h("p", { class: "hint" }, "Appearance, interaction, and background settings are saved per widget."),
-        widgetBlurHint),
-      h("div", { class: "sec" }, h("h3", {}, "Widgets"), wl,
-        h("button", { class: "btn", type: "button", onclick: function () { state.order = []; state.hidden = []; state.positions = {}; save(); renderGrid(); renderSheet(); } }, "Clear dashboard"))
+        settingsSection("widgetSurface", "Surface", [
+          h("label", { class: "widget-appearance-label", for: "widgetBlur" }, "Background blur"),
+          h("div", { class: "range-row" }, widgetBlur, widgetBlurValue, widgetBlurReset),
+          h("label", { class: "widget-appearance-label", for: "widgetOpacity" }, "Widget opacity"),
+          h("div", { class: "range-row" }, widgetOpacity, widgetOpacityValue),
+          h("label", { class: "check-row" }, widgetTransparent, "Remove glass background"),
+          widgetBlurHint
+        ], true, true),
+        settingsSection("widgetTypography", "Text & typography", [
+          h("label", { class: "widget-appearance-label", for: "widgetFontFamily" }, "Font style"),
+          widgetFontFamily,
+          h("label", { class: "widget-appearance-label", for: "widgetFontSize" }, "Font size"),
+          h("div", { class: "range-row" }, widgetFontSize, widgetFontSizeValue),
+          h("label", { class: "widget-appearance-label", for: "widgetTextColor" }, "Text color"),
+          h("div", { class: "range-row widget-color-row" }, widgetTextColor, widgetTextColorReset),
+          h("label", { class: "check-row" }, widgetHeading, "Show widget heading")
+        ], false, true),
+        settingsSection("widgetInteraction", "Interaction", [
+          h("label", { class: "check-row" }, widgetInteractive, "Allow clicks and controls outside Edit layout")
+        ], false, true),
+        h("p", { class: "hint" }, "Widget appearance settings are saved individually.")
+      ], false),
+      settingsSection("widgets", "Widgets", [
+        wl,
+        h("button", { class: "btn", type: "button", onclick: function () { state.order = []; state.hidden = []; state.positions = {}; save(); renderGrid(); renderSheet(); } }, "Clear dashboard")
+      ], false)
     );
   }
-  var lastFocus = null;
-  var selectedWidgetAppearanceId = null;
   function openSheet(widgetId) {
-    if (widgetId && knownWidgets.indexOf(widgetId) >= 0) selectedWidgetAppearanceId = widgetId;
+    if (widgetId && knownWidgets.indexOf(widgetId) >= 0) {
+      selectedWidgetAppearanceId = widgetId;
+      openSettingsSections.widgetAppearance = true;
+    }
     lastFocus = document.activeElement;
     renderSheet();
     $("#sheet").hidden = false;
